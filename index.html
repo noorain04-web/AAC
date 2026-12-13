@@ -312,7 +312,7 @@ function speak(text){
  window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text));
  utterance.rate=Number($('rate').value);const selected=voices.find(v=>v.name===$('voice').value);
  const wanted=lang==='pa'?/^pa([-_]|$)/i:lang==='hi'?/^hi([-_]|$)/i:/^en([-_]|$)/i;const voice=(selected&&wanted.test(selected.lang)?selected:null)||voices.find(v=>wanted.test(v.lang));if(lang==='pa'&&!voice){setStatus(paText['Punjabi speech is not available on this device. Install or enable a Punjabi (pa-IN) voice to hear Punjabi speech.']);return;}
- if(voice){utterance.voice=voice;utterance.lang=voice.lang}else utterance.lang=lang==='hi'?'hi-IN':lang==='pa'?'pa-IN':'en-IN';
+ if(voice){utterance.voice=voice;utterance.lang=lang==='pa'?'pa-IN':lang==='hi'?'hi-IN':'en-IN'}else utterance.lang=lang==='hi'?'hi-IN':lang==='pa'?'pa-IN':'en-IN';
  utterance.onstart=()=>setStatus(say('बोल रहा है…','Speaking…'));
  utterance.onend=()=>setStatus(say('तैयार।','Ready.'));
  utterance.onerror=()=>setStatus(say('आवाज़ शुरू नहीं हो सकी। डिवाइस की आवाज़ जाँचें।','Speech failed. Check device voice settings.'));
