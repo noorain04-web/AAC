@@ -28,6 +28,7 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .high-contrast{--line:#111827!important;--ink:#000!important;--muted:#111827!important;background:#fff!important;color:#000!important}.high-contrast .panel,.high-contrast .tool-card,.high-contrast .tile{background:#fff!important;border:2px solid #111827!important;color:#000!important}.scan-focus{outline:5px solid #f59e0b!important;outline-offset:3px!important;position:relative;z-index:2}.profile-pill{font-weight:800;padding:5px 9px;border-radius:999px;background:#e0f2fe;color:#075985}.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tool-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfdff;min-width:0}.tool-card h3{font-size:1rem;margin:0 0 8px}.tool-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.scene-stage{position:relative;min-height:180px;border:2px dashed var(--line);border-radius:12px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center}.scene-stage img{display:block;width:100%;max-height:420px;object-fit:contain}.scene-hotspot{position:absolute;transform:translate(-50%,-50%);border:2px solid #075985;background:#ffffffed;color:#172033;border-radius:999px;padding:7px 10px;font-weight:800;box-shadow:0 2px 8px #0002}.word-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.word-suggestions .btn{min-height:38px;padding:6px 9px}.keyboard{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}.keyboard .btn{padding:7px 2px;min-width:0}#whiteboard{width:100%;height:260px;border:2px solid var(--line);border-radius:12px;background:white;touch-action:none;display:block}.partner-tips{padding-left:22px;margin:8px 0}.partner-tips li{margin:6px 0}.tool-muted{font-size:.82rem;color:#526176}@media(max-width:680px){.tool-grid{grid-template-columns:1fr}#whiteboard{height:220px}}
+.search-label{display:grid;gap:6px;margin:8px 0 12px;font-weight:700}.search-label input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line,#bbb);border-radius:12px;font:inherit;background:var(--surface,#fff);color:inherit}
 </style>
 </head>
 <body>
@@ -62,7 +63,8 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
 
 <section class="panel">
   <div class="head"><h2 id="itemsTitle">घर पर / At home</h2><div class="actions"><button class="btn" id="prev" type="button">← वापस / Back</button><button class="btn" id="next" type="button">अगले / More</button></div></div>
-  <div class="grid" id="items"></div>
+  <label class="search-label" for="messageSearch">Search messages / संदेश खोजें<input id="messageSearch" type="search" maxlength="80" placeholder="Type a word or phrase / शब्द या वाक्य लिखें"></label>
+<div class="grid" id="items"></div>
   <p class="muted" id="itemsHelp">त्वरित मोड में कार्ड संदेश बोलेगा। बातचीत मोड में कार्ड आपके संदेश में जुड़ता है।</p>
 </section>
 
@@ -320,14 +322,18 @@ function renderCategories(){
 function renderItems(){
  const c=cats.find(x=>x[0]===category);$('itemsTitle').textContent=lang==='hi'?c[2]+' / '+c[3]:c[3]+' / '+c[2];
  const list=category==='personal'?getPersonal().map(p=>[p.emoji,p.hi,p.en,p.id,p.message]):(data[category]||[]);
- const shown=list.slice(page*8,page*8+8);
+ const query=($('messageSearch').value||'').trim().toLocaleLowerCase();
+ const filtered=query?list.filter(x=>x.join(' ').toLocaleLowerCase().includes(query)):list;
+ page=Math.min(page,Math.max(0,Math.ceil(filtered.length/8)-1));
+ const shown=filtered.slice(page*8,page*8+8);
  $('items').replaceChildren(...shown.map(x=>cardButton(x,item=>{
    if(category==='personal')activateItem({0:item[0],1:item[1],2:item[2],message:item[4],label:item[1]});
    else activateItem({0:item[0],1:item[1],2:item[2]});
  })));
- $('prev').disabled=page===0;$('next').disabled=(page+1)*8>=list.length;
+ $('prev').disabled=page===0;$('next').disabled=(page+1)*8>=filtered.length;
  $('itemsHelp').textContent=mode==='quick'?say('कार्ड दबाने पर संदेश तुरंत बोलेगा।','Tap a card to speak the message immediately.'):say('कार्ड आपके संदेश में जुड़ता है। पूरा संदेश जाँचकर बोलें।','Cards add to your message. Review it before speaking.');
 }
+$('messageSearch').addEventListener('input',()=>{page=0;renderItems()});
 function renderSaved(){
  const grid=$('saved'),arr=getSaved();grid.replaceChildren();
  if(!arr.length){const p=document.createElement('p');p.className='muted';p.textContent=say('अभी कोई संदेश सहेजा नहीं गया।','No saved messages yet.');grid.append(p);return}
