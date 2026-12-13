@@ -306,6 +306,7 @@ function cardButton(item,onActivate,subLabel=''){
  b.append(e,t,small);b.onclick=()=>onActivate(item);return b;
 }
 function speak(text){
+ if(lang==='pa')text=paText[String(text||'')]||text;
  if(!String(text||'').trim()){setStatus(say('पहले संदेश चुनें या लिखें।','Choose a card or type a message first.'));return}
  if(!('speechSynthesis'in window)){setStatus(say('इस ब्राउज़र में बोलने की सुविधा उपलब्ध नहीं है।','Speech synthesis is not available in this browser.'));return}
  window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text));
@@ -317,7 +318,7 @@ function speak(text){
  utterance.onerror=()=>setStatus(say('आवाज़ शुरू नहीं हो सकी। डिवाइस की आवाज़ जाँचें।','Speech failed. Check device voice settings.'));
  window.speechSynthesis.speak(utterance);
 }
-function selectedText(item){return item.message||item[lang==='hi'?1:2]||''}
+function selectedText(item){const value=item.message||item[lang==='hi'?1:2]||'';return lang==='pa'?(paText[value]||value):value}
 function activateItem(item){
  const text=selectedText(item);
  if(mode==='quick'){$('message').value=text;speak(text);return}
