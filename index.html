@@ -38,6 +38,8 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
 .cat .mulberrySymbol{width:48px;height:48px}
 .core-word .mulberrySymbol{width:42px;height:42px}
 #choiceOptions .mulberrySymbol{width:58px;height:58px}
+
+.symbol-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:8px 0 12px}.symbol-choice{min-width:0;min-height:84px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.symbol-choice.selected{border-color:var(--blue);background:var(--pale)}.symbol-choice img{width:42px;height:42px;object-fit:contain}.symbol-choice small{font-size:.68rem;text-align:center;line-height:1.15}@media(max-width:600px){.symbol-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -153,7 +155,7 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
   <div class="settings">
     <label id="personalLabelLabel">कार्ड पर लिखा नाम / Card label<input id="personalLabel" placeholder="e.g. My daughter"></label>
     <label id="personalMessageLabel">पूरा संदेश / Message spoken<input id="personalMessage" placeholder="e.g. Please call Riya"></label>
-    <label id="personalEmojiLabel">प्रतीक / Emoji (optional)<input id="personalEmoji" maxlength="8" placeholder="👩"></label>
+    <label id="personalEmojiLabel">प्रतीक / Emoji (optional)<input id="personalEmoji" maxlength="8" placeholder="👩"></label><div style="grid-column:1/-1"><div class="muted">Choose a picture symbol / चित्र प्रतीक चुनें</div><div class="symbol-picker" id="adultSymbolPicker" aria-label="Choose a Mulberry picture symbol"></div></div>
     <div style="align-self:end"><button class="btn" id="addPersonal" type="button">+ कार्ड जोड़ें / Add card</button></div>
   </div>
   <div class="grid" id="personalCards" style="margin-top:10px"></div>
@@ -288,6 +290,9 @@ function getSaved(){return safeRead(STORAGE.saved,[])}
 /* Phase 4: Mulberry Symbols primary pictogram set */
 const mulberryByEmoji={'👋':'hello.svg','🥤':'drink.svg','💧':'water.svg','🚻':'toilet.svg','✨':'more.svg','😊':'happy.svg','😢':'sad.svg','👉':'want.svg','🚶':'go.svg','🆘':'help.svg'};
 function mulberryImg(emoji){const file=mulberryByEmoji[emoji];return file?'<img class="mulberrySymbol" src="./assets/mulberry/'+file+'" alt="">':''}
+const symbolChoices=[['👋','hello.svg','Hello / नमस्ते'],['🥤','drink.svg','Drink / पीना'],['💧','water.svg','Water / पानी'],['🚻','toilet.svg','Toilet / शौचालय'],['✨','more.svg','More / और'],['😊','happy.svg','Happy / खुश'],['😢','sad.svg','Sad / उदास'],['👉','want.svg','Want / चाहिए'],['🚶','go.svg','Go / जाना'],['🆘','help.svg','Help / मदद']];
+function drawSymbolPicker(hostId,inputId){const host=$(hostId),input=$(inputId);if(!host||!input)return;host.replaceChildren();symbolChoices.forEach(([emoji,file,label])=>{const b=document.createElement('button');b.type='button';b.className='symbol-choice';b.title=label;b.setAttribute('aria-label',label);const img=document.createElement('img');img.src='./assets/mulberry/'+file;img.alt='';const cap=document.createElement('small');cap.textContent=label;b.append(img,cap);b.addEventListener('click',()=>{input.value=emoji;host.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')});host.append(b)})}
+
 
 function cardButton(item,onActivate,subLabel=''){
  const b=document.createElement('button');b.className='tile';b.type='button';
@@ -466,6 +471,7 @@ $('openSettings').onclick=()=>openSettings(true);$('closeSettings').onclick=()=>
 $('largeTextToggle').onclick=toggleLargeText;
 $('startMode').onchange=()=>{const p=getProfile();p.startMode=$('startMode').value;safeWrite(STORAGE.profile,p);setMode(p.startMode,false)};
 $('buttonSize').onchange=()=>{const p=getProfile();p.buttonSize=$('buttonSize').value;safeWrite(STORAGE.profile,p);applyButtonSize(p.buttonSize)};
+drawSymbolPicker('adultSymbolPicker','personalEmoji');
 $('addPersonal').onclick=()=>{
  const hi=$('personalLabel').value.trim(),message=$('personalMessage').value.trim(),emoji=$('personalEmoji').value.trim()||'💬';
  if(!hi||!message){setStatus(say('कार्ड का नाम और संदेश दोनों लिखें।','Enter both a card label and its spoken message.'));return}
