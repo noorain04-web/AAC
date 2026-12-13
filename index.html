@@ -543,16 +543,15 @@ function setupWhiteboard(){
  window.addEventListener('resize',()=>{resize();redraw()});resize();
 }
 $('exportAdultData').onclick=()=>{
- const payload={format:'hearlink-adult-aac-backup',version:1,profile:getProfile(),saved:getSaved(),personal:getPersonal(),scenes:getScenes()};
+ saveProfileSnapshot();const payload={format:'hearlink-adult-aac-backup',version:2,activeProfile:activeAdultProfile,profiles:profileList()};
  const blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hearlink-adult-aac-backup.json';a.click();URL.revokeObjectURL(url);$('adultBackupStatus').textContent=say('बैकअप डाउनलोड हुआ। इसमें निजी फोटो/संदेश हो सकते हैं—सुरक्षित रखें।','Backup downloaded. It may contain personal photos and messages; store it securely.');
 };
 $('importAdultData').addEventListener('change',async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
- try{if(file.size>12*1024*1024)throw Error('size');const x=JSON.parse(await file.text());if(x.format!=='hearlink-adult-aac-backup'||x.version!==1)throw Error('format');
+ try{if(file.size>12*1024*1024)throw Error('size');const x=JSON.parse(await file.text());if(x.format!=='hearlink-adult-aac-backup'||![1,2].includes(x.version))throw Error('format');
  if(!confirm(say('यह आयात इस डिवाइस के मौजूदा संदेश, कार्ड और दृश्य बदल देगा। जारी रखें?','Importing will replace the current saved messages, cards and scenes on this device. Continue?')))return;
- if(!x.profile||!Array.isArray(x.saved)||!Array.isArray(x.personal)||!Array.isArray(x.scenes))throw Error('data');
- if(!safeWrite(STORAGE.profile,x.profile)||!safeWrite(STORAGE.saved,x.saved)||!safeWrite(STORAGE.personal,x.personal)||!safeWrite(SCENE_KEY,x.scenes))throw Error('storage');
- renderSaved();renderPersonalCards();renderSceneList();$('adultBackupStatus').textContent=say('बैकअप आयात हुआ।','Backup imported.');
+ if(x.version===2){if(!Array.isArray(x.profiles)||!x.profiles.length)throw Error('data');safeWrite(PROFILE_LIST_KEY,x.profiles);activeAdultProfile=x.activeProfile||x.profiles[0].id;const chosen=x.profiles.find(p=>p.id===activeAdultProfile)||x.profiles[0];restoreProfileSnapshot(chosen.snapshot);renderAdultProfiles()}else{if(!x.profile||!Array.isArray(x.saved)||!Array.isArray(x.personal)||!Array.isArray(x.scenes))throw Error('data');if(!safeWrite(STORAGE.profile,x.profile)||!safeWrite(STORAGE.saved,x.saved)||!safeWrite(STORAGE.personal,x.personal)||!safeWrite(SCENE_KEY,x.scenes))throw Error('storage')}
+ renderSaved();renderPersonalCards();renderSceneList();renderItems();$('adultBackupStatus').textContent=say('बैकअप आयात हुआ।','Backup imported.');
  }catch(err){$('adultBackupStatus').textContent=say('बैकअप फ़ाइल पढ़ी नहीं जा सकी। सही HearLink बैकअप चुनें।','Could not read this backup. Choose a valid HearLink backup file.')}
  finally{e.target.value=''}
 });
