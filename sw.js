@@ -1,4 +1,4 @@
-const CACHE="hearlink-aac-v12";
+const CACHE="hearlink-aac-v13";
 const FILES=["./","./index.html","./manifest.json","./assets/mulberry/hello.svg","./assets/mulberry/drink.svg","./assets/mulberry/water.svg","./assets/mulberry/toilet.svg","./assets/mulberry/more.svg","./assets/mulberry/happy.svg","./assets/mulberry/sad.svg","./assets/mulberry/want.svg","./assets/mulberry/go.svg","./assets/mulberry/help.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
