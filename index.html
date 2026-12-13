@@ -306,7 +306,7 @@ function cardButton(item,onActivate,subLabel=''){
  b.append(e,t,small);b.onclick=()=>onActivate(item);return b;
 }
 function speak(text){
- if(lang==='pa')text=paText[String(text||'')]||text;
+ if(lang==='pa'){text=paText[String(text||'')]||text;if(!/[\u0A00-\u0A7F]/.test(text)){setStatus('ਇਸ ਸੁਨੇਹੇ ਦਾ ਪੰਜਾਬੀ ਅਨੁਵਾਦ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।');return}}
  if(!String(text||'').trim()){setStatus(say('पहले संदेश चुनें या लिखें।','Choose a card or type a message first.'));return}
  if(!('speechSynthesis'in window)){setStatus(say('इस ब्राउज़र में बोलने की सुविधा उपलब्ध नहीं है।','Speech synthesis is not available in this browser.'));return}
  window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text));
