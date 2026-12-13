@@ -116,7 +116,8 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
 
 
 <section class="panel" id="communicationBook" aria-labelledby="bookTitle"><div class="head"><h2 id="bookTitle">व्यक्तिगत संचार पुस्तक / Personal communication book</h2><span class="muted">स्थानीय • On this device</span></div><p class="muted" id="bookHelp">चिकित्सा, दैनिक जीवन और सामाजिक स्थितियों के लिए अपने वाक्य बनाएँ। व्यक्ति के अपने शब्दों को प्राथमिकता दें। / Create editable scripts for health, daily and social situations.</p><div class="settings"><label>विषय / Situation<select id="bookCategory"><option value="health">स्वास्थ्य / Health</option><option value="daily">दैनिक जीवन / Daily life</option><option value="social">सामाजिक / Social</option><option value="work">काम / Work</option><option value="choice">पसंद और सहमति / Choice & consent</option></select></label><label>शीर्षक / Title<input id="bookName" maxlength="70" placeholder="e.g. At the clinic"></label></div><label style="margin-top:8px">मेरा वाक्य / My words<textarea id="bookText" maxlength="500" placeholder="Write a phrase in your own words…"></textarea></label><div class="actions" style="margin-top:8px"><button class="btn primary" id="bookSave" type="button">＋ Save to book</button><button class="btn" id="bookAdd" type="button">Add to message</button></div><div id="bookList" class="grid" style="margin-top:10px"></div><p class="status" id="bookStatus" aria-live="polite"></p></section>
-\n<section class="panel" id="adultTools" aria-labelledby="adultToolsTitle">
+
+<section class="panel" id="adultTools" aria-labelledby="adultToolsTitle">
  <div class="head"><h2 id="adultToolsTitle">अतिरिक्त संचार उपकरण / More communication tools</h2><span class="muted">वैकल्पिक • Optional</span></div>
  <div class="tool-grid">
   <div class="tool-card"><h3 id="sceneTitle">व्यक्तिगत फोटो दृश्य / Personal photo scene</h3><p class="tool-muted" id="sceneHelp">फोटो चुनें, फिर फोटो पर स्थान चुनकर बोलने वाले हॉटस्पॉट बनाएँ।</p>
@@ -685,7 +686,8 @@ $('bookSave').onclick=()=>{const name=$('bookName').value.trim(),textValue=$('bo
 $('bookAdd').onclick=()=>{const value=$('bookText').value.trim();if(value){$('message').value=($('message').value+' '+value).trim();$('message').focus()}};
 const oldSetLangForBook=setLang;setLang=function(next){oldSetLangForBook(next);if($('bookTitle')){ $('bookTitle').textContent=say('व्यक्तिगत संचार पुस्तक / Personal communication book','Personal communication book / व्यक्तिगत संचार पुस्तक');$('bookHelp').textContent=say('चिकित्सा, दैनिक जीवन और सामाजिक स्थितियों के लिए अपने वाक्य बनाएँ। व्यक्ति के अपने शब्दों को प्राथमिकता दें।','Create editable scripts for health, daily and social situations. Keep the person’s own wording central.');renderBook()}};
 renderBook();
-\nsetLang('hi');
+
+setLang('hi');
 const initial=getProfile();largeText=!!initial.largeText;$('largeTextToggle').classList.toggle('active',largeText);if(largeText)document.body.style.fontSize='21px';
 $('startMode').value=initial.startMode||'quick';$('buttonSize').value=initial.buttonSize||'regular';applyButtonSize($('buttonSize').value);setMode(initial.startMode||'quick',false);
 
