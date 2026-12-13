@@ -378,7 +378,7 @@ function setLang(next){
  $('startMode').options[0].text=say('त्वरित संदेश','Quick messages');$('startMode').options[1].text=say('बातचीत बनाएँ','Conversation builder');
  $('buttonSize').options[0].text=say('सामान्य','Regular');$('buttonSize').options[1].text=say('बड़ा','Large');$('buttonSize').options[2].text=say('बहुत बड़ा','Extra large');
  $('personalLabel').placeholder=say('जैसे: मेरी बेटी','e.g. My daughter');$('personalMessage').placeholder=say('जैसे: कृपया रिया को फोन करें','e.g. Please call Riya');
- renderUrgent();renderCategories();renderItems();renderBuilderButtons();renderPhrase();renderSaved();renderPersonalCards();refreshVoices();
+ renderUrgent();renderCategories();renderItems();renderBuilderButtons();renderPhrase();renderSaved();renderPersonalCards();renderAdultToolLanguage();renderAdultKeyboard();renderSceneList();renderWordSuggestions();refreshVoices();
 }
 $('quickMode').onclick=()=>setMode('quick');$('conversationMode').onclick=()=>setMode('build');$('languageToggle').onclick=()=>setLang(lang==='hi'?'en':'hi');
 $('prev').onclick=()=>{page=Math.max(0,page-1);renderItems()};$('next').onclick=()=>{page++;renderItems()};
@@ -414,6 +414,123 @@ if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=refreshVoic
 setLang('hi');
 const initial=getProfile();largeText=!!initial.largeText;$('largeTextToggle').classList.toggle('active',largeText);if(largeText)document.body.style.fontSize='21px';
 $('startMode').value=initial.startMode||'quick';$('buttonSize').value=initial.buttonSize||'regular';applyButtonSize($('buttonSize').value);setMode(initial.startMode||'quick',false);
+
+/* Adult AAC extension tools: scenes, text support, whiteboard, partner guidance and backup */
+const SCENE_KEY='hearlinkAdultScenesV1';
+let activeSceneImage='',activeSceneSpots=[],pendingScenePoint=null,drawing=false,lastDrawPoint=null,drawStrokes=[];
+const adultWords={
+ hi:['मैं','मुझे','चाहिए','नहीं','हाँ','कृपया','धन्यवाद','पानी','घर','परिवार','दर्द','मदद','काम','पैसे','डॉक्टर','दोस्त','अभी','बाद में','कहाँ','कब','क्यों','कैसे','ठीक','समझ','समय'],
+ en:['I','I need','I want','please','thank you','yes','no','help','water','home','family','pain','work','money','doctor','friend','now','later','where','when','why','how','okay','understand','time']
+};
+const partnerTips={
+ hi:['व्यक्ति से सीधे बात करें और वयस्क की तरह सम्मान दें।','उत्तर देने के लिए पर्याप्त समय दें; वाक्य पूरा करने की जल्दी न करें।','एक समय में एक विचार या प्रश्न रखें।','हाँ/नहीं के उत्तर की पुष्टि करें; अनुमान न लगाएँ।','बोलना, लिखना, इशारा, चित्र और उपकरण—सभी तरीकों को स्वीकारें।','व्यक्ति की सहमति के बिना उसकी ओर से निर्णय या उत्तर न दें।','यदि संदेश समझ न आए तो शांतिपूर्वक दोबारा पूछें और विकल्प दें।'],
+ en:['Speak directly to the person and treat them as an adult.','Allow enough time; do not rush to finish their sentences.','Present one idea or question at a time.','Confirm yes/no responses rather than assuming meaning.','Accept speech, writing, gesture, pictures and AAC as communication.','Do not make decisions or answer on the person’s behalf without consent.','If the message is unclear, calmly check and offer choices.']
+};
+function renderAdultToolLanguage(){
+ const labels={
+ sceneTitle:['व्यक्तिगत फोटो दृश्य / Personal photo scene','Personal photo scene / व्यक्तिगत फोटो दृश्य'],
+ sceneHelp:['फोटो चुनें, फिर फोटो पर स्थान चुनकर बोलने वाले हॉटस्पॉट बनाएँ।','Choose a photo, select a spot on it, then add a spoken hotspot.'],
+ sceneUploadLabel:['फोटो चुनें / Choose a photo','Choose a photo / फोटो चुनें'],
+ sceneEmpty:['आपकी फोटो यहाँ दिखाई देगी।','Your photo will appear here.'],
+ hotspotLabelText:['बटन का नाम / Button label','Button label / बटन का नाम'],
+ hotspotMessageText:['बोला जाने वाला संदेश / Spoken message','Spoken message / बोला जाने वाला संदेश'],
+ saveHotspot:['+ हॉटस्पॉट जोड़ें / Add hotspot','+ Add hotspot / हॉटस्पॉट जोड़ें'],
+ saveScene:['दृश्य सहेजें / Save scene','Save scene / दृश्य सहेजें'],
+ clearScene:['दृश्य साफ़ करें / Clear scene','Clear scene / दृश्य साफ़ करें'],
+ textToolsTitle:['लिखें और शब्द सुझाव / Text and word support','Text and word support / लिखें और शब्द सुझाव'],
+ textToolsHelp:['शब्द टाइप करें। सुझाव केवल स्थानीय शब्द सूची से मिलते हैं।','Type a word. Suggestions come only from a small built-in local word list.'],
+ textWorkspaceLabel:['अपना संदेश / Your message','Your message / अपना संदेश'],
+ whiteboardTitle:['ड्रॉइंग बोर्ड / Drawing whiteboard','Drawing whiteboard / ड्रॉइंग बोर्ड'],
+ whiteboardHelp:['चित्र बनाकर, लिखकर या इशारों से अपना संदेश समझाएँ।','Draw or write to help convey your message.'],
+ partnerTitle:['संचार साथी के लिए सुझाव / Communication partner tips','Communication partner tips / संचार साथी के लिए सुझाव'],
+ partnerIntro:['व्यक्ति की बात और निर्णय को प्राथमिकता दें।','Prioritise the person’s message, autonomy and decisions.']
+ };
+ for(const [id,v] of Object.entries(labels))if($(id))$(id).textContent=v[lang==='hi'?0:1];
+ $('sceneUploadLabel').childNodes[0].textContent=say('फोटो चुनें / Choose a photo','Choose a photo / फोटो चुनें');
+ $('saveHotspot').textContent=say('+ हॉटस्पॉट जोड़ें / Add hotspot','+ Add hotspot / हॉटस्पॉट जोड़ें');
+ $('saveScene').textContent=say('दृश्य सहेजें / Save scene','Save scene / दृश्य सहेजें');
+ $('clearScene').textContent=say('दृश्य साफ़ करें / Clear scene','Clear scene / दृश्य साफ़ करें');
+ $('loadScene').textContent=say('खोलें / Open','Open / खोलें');
+ $('speakWorkspace').textContent=say('🔊 बोलें / Speak','🔊 Speak / बोलें');
+ $('appendWorkspace').textContent=say('मुख्य संदेश में जोड़ें / Add to message','Add to message / मुख्य संदेश में जोड़ें');
+ $('clearWorkspace').textContent=say('साफ़ करें / Clear','Clear / साफ़ करें');
+ $('undoDrawing').textContent=say('आख़िरी रेखा हटाएँ / Undo stroke','Undo stroke / आख़िरी रेखा हटाएँ');
+ $('clearDrawing').textContent=say('साफ़ करें / Clear board','Clear board / साफ़ करें');
+ $('saveDrawing').textContent=say('चित्र डाउनलोड / Download image','Download image / चित्र डाउनलोड');
+ $('exportAdultData').textContent=say('बैकअप एक्सपोर्ट / Export backup','Export backup / बैकअप एक्सपोर्ट');
+ $('partnerTips').replaceChildren(...partnerTips[lang].map(tip=>{const li=document.createElement('li');li.textContent=tip;return li}));
+}
+function getScenes(){return safeRead(SCENE_KEY,[])}
+function renderScene(){
+ const stage=$('sceneStage');stage.replaceChildren();
+ if(!activeSceneImage){const p=document.createElement('span');p.className='tool-muted';p.textContent=say('आपकी फोटो यहाँ दिखाई देगी।','Your photo will appear here.');stage.append(p);return}
+ const img=document.createElement('img');img.src=activeSceneImage;img.alt=say('व्यक्तिगत संचार फोटो','Personal communication scene');stage.append(img);
+ activeSceneSpots.forEach((spot,index)=>{const b=document.createElement('button');b.type='button';b.className='scene-hotspot';b.style.left=spot.x+'%';b.style.top=spot.y+'%';b.textContent=spot.label;b.title=spot.message;b.onclick=()=>{if(mode==='quick'){ $('message').value=spot.message;speak(spot.message)}else{phrase.push({emoji:'📍',hi:spot.message,en:spot.message,kind:'scene'});renderPhrase();syncBuilderToText()}};stage.append(b)});
+}
+function renderSceneList(){
+ const select=$('sceneList'),scenes=getScenes(),old=select.value;select.replaceChildren(new Option(say('सहेजे दृश्य / Saved scenes','Saved scenes / सहेजे दृश्य'),''));scenes.forEach((x,i)=>select.add(new Option(x.name||('Scene '+(i+1)),x.id)));if(scenes.some(x=>x.id===old))select.value=old;
+}
+$('sceneUpload').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){$('sceneStatus').textContent=say('कृपया फोटो फ़ाइल चुनें।','Please choose an image file.');return}
+ if(file.size>5*1024*1024){$('sceneStatus').textContent=say('फोटो 5 MB से छोटी होनी चाहिए।','Please choose an image smaller than 5 MB.');return}
+ const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{const scale=Math.min(1,1400/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);activeSceneImage=canvas.toDataURL('image/jpeg',.78);activeSceneSpots=[];renderScene();$('sceneStatus').textContent=say('फोटो तैयार है। अब फोटो पर स्थान चुनें।','Photo ready. Select a location on the photo.');};image.src=reader.result};reader.readAsDataURL(file);
+});
+$('sceneStage').addEventListener('click',e=>{
+ if(!activeSceneImage||e.target.closest('.scene-hotspot'))return;
+ const r=e.currentTarget.getBoundingClientRect();pendingScenePoint={x:Math.max(3,Math.min(97,(e.clientX-r.left)/r.width*100)),y:Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))};
+ $('sceneStatus').textContent=say('स्थान चुना गया। बटन का नाम और संदेश लिखें, फिर हॉटस्पॉट जोड़ें।','Location selected. Enter a label and spoken message, then add the hotspot.');
+});
+$('saveHotspot').onclick=()=>{
+ const label=$('hotspotLabel').value.trim(),message=$('hotspotMessage').value.trim();
+ if(!activeSceneImage||!pendingScenePoint||!label||!message){$('sceneStatus').textContent=say('पहले फोटो पर स्थान चुनें और नाम तथा संदेश भरें।','Choose a location on the photo and enter both a label and message.');return}
+ activeSceneSpots.push({...pendingScenePoint,label,message});pendingScenePoint=null;$('hotspotLabel').value='';$('hotspotMessage').value='';renderScene();$('sceneStatus').textContent=say('हॉटस्पॉट जोड़ा गया।','Hotspot added.');
+};
+$('saveScene').onclick=()=>{
+ if(!activeSceneImage){$('sceneStatus').textContent=say('पहले फोटो चुनें।','Choose a photo first.');return}
+ const name=prompt(say('इस दृश्य का नाम लिखें','Name this scene'),say('मेरा दृश्य','My scene'));if(!name)return;
+ const scenes=getScenes();scenes.push({id:Date.now().toString(36),name:name.slice(0,60),image:activeSceneImage,spots:activeSceneSpots});if(safeWrite(SCENE_KEY,scenes)){renderSceneList();$('sceneStatus').textContent=say('दृश्य इसी डिवाइस पर सहेजा गया।','Scene saved on this device.')}
+};
+$('loadScene').onclick=()=>{const scene=getScenes().find(x=>x.id===$('sceneList').value);if(!scene)return;activeSceneImage=scene.image;activeSceneSpots=scene.spots||[];renderScene();$('sceneStatus').textContent=say('दृश्य खोला गया।','Scene loaded.')};
+$('clearScene').onclick=()=>{activeSceneImage='';activeSceneSpots=[];pendingScenePoint=null;$('sceneUpload').value='';renderScene();$('sceneStatus').textContent=say('वर्तमान दृश्य साफ़ किया गया। सहेजे दृश्य सुरक्षित हैं।','Current scene cleared. Saved scenes are unchanged.')};
+function renderWordSuggestions(){
+ const field=$('textWorkspace'),before=field.value.slice(0,field.selectionStart),match=before.match(/[\p{L}]+$/u),prefix=match?match[0].toLocaleLowerCase():'';const list=adultWords[lang]||[],suggestions=prefix.length>=2?list.filter(w=>w.toLocaleLowerCase().startsWith(prefix)&&w.toLocaleLowerCase()!==prefix).slice(0,6):[];
+ $('wordSuggestions').replaceChildren(...suggestions.map(word=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=word;b.onclick=()=>{const start=field.selectionStart,end=field.selectionEnd;const left=field.value.slice(0,start).replace(/[\p{L}]+$/u,'');field.value=left+word+' '+field.value.slice(end);field.focus();renderWordSuggestions()};return b}));
+}
+$('textWorkspace').addEventListener('input',renderWordSuggestions);
+const keyRows=['QWERTYUI','ASDFGHJK','LZXCVBNM'];
+function renderAdultKeyboard(){const keys=keyRows.join('').split('').map(k=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=lang==='hi'?k:k;b.onclick=()=>{const f=$('textWorkspace'),i=f.selectionStart,j=f.selectionEnd;f.setRangeText(k.toLocaleLowerCase(),i,j,'end');f.focus();renderWordSuggestions()};return b});const space=document.createElement('button');space.type='button';space.className='btn';space.textContent='Space';space.onclick=()=>{const f=$('textWorkspace');f.setRangeText(' ',f.selectionStart,f.selectionEnd,'end');f.focus();renderWordSuggestions()};const back=document.createElement('button');back.type='button';back.className='btn';back.textContent='⌫';back.onclick=()=>{const f=$('textWorkspace'),i=f.selectionStart,j=f.selectionEnd;if(i===j&&i>0)f.setRangeText('',i-1,j,'end');else f.setRangeText('',i,j,'end');f.focus();renderWordSuggestions()};$('adultKeyboard').replaceChildren(...keys,space,back)}
+$('speakWorkspace').onclick=()=>speak($('textWorkspace').value);
+$('appendWorkspace').onclick=()=>{const v=$('textWorkspace').value.trim();if(!v){setStatus(say('पहले संदेश लिखें।','Type a message first.'));return}$('message').value=($('message').value.trim()+' '+v).trim();$('message').focus();setStatus(say('मुख्य संदेश में जोड़ा गया।','Added to the main message.'))};
+$('clearWorkspace').onclick=()=>{$('textWorkspace').value='';renderWordSuggestions()};
+function setupWhiteboard(){
+ const canvas=$('whiteboard'),ctx=canvas.getContext('2d');
+ const resize=()=>{const rect=canvas.getBoundingClientRect(),ratio=Math.max(1,window.devicePixelRatio||1),old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0);canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,rect.width,rect.height);if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height)};
+ const redraw=()=>{const rect=canvas.getBoundingClientRect(),ratio=Math.max(1,window.devicePixelRatio||1);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,rect.width,rect.height);drawStrokes.forEach(st=>{if(st.points.length<2)return;ctx.beginPath();ctx.strokeStyle='#172033';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.moveTo(st.points[0].x,st.points[0].y);st.points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke()})};
+ const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=point(e);drawStrokes.push({points:[p]});lastDrawPoint=p});
+ canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e),st=drawStrokes[drawStrokes.length-1];st.points.push(p);redraw()});
+ const finish=()=>{drawing=false;lastDrawPoint=null};canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
+ $('undoDrawing').onclick=()=>{drawStrokes.pop();redraw()};$('clearDrawing').onclick=()=>{drawStrokes=[];redraw()};
+ $('saveDrawing').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='hearlink-communication-board.png';a.click()};
+ window.addEventListener('resize',()=>{resize();redraw()});resize();
+}
+$('exportAdultData').onclick=()=>{
+ const payload={format:'hearlink-adult-aac-backup',version:1,profile:getProfile(),saved:getSaved(),personal:getPersonal(),scenes:getScenes()};
+ const blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hearlink-adult-aac-backup.json';a.click();URL.revokeObjectURL(url);$('adultBackupStatus').textContent=say('बैकअप डाउनलोड हुआ। इसमें निजी फोटो/संदेश हो सकते हैं—सुरक्षित रखें।','Backup downloaded. It may contain personal photos and messages; store it securely.');
+};
+$('importAdultData').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{if(file.size>12*1024*1024)throw Error('size');const x=JSON.parse(await file.text());if(x.format!=='hearlink-adult-aac-backup'||x.version!==1)throw Error('format');
+ if(!confirm(say('यह आयात इस डिवाइस के मौजूदा संदेश, कार्ड और दृश्य बदल देगा। जारी रखें?','Importing will replace the current saved messages, cards and scenes on this device. Continue?')))return;
+ if(!x.profile||!Array.isArray(x.saved)||!Array.isArray(x.personal)||!Array.isArray(x.scenes))throw Error('data');
+ if(!safeWrite(STORAGE.profile,x.profile)||!safeWrite(STORAGE.saved,x.saved)||!safeWrite(STORAGE.personal,x.personal)||!safeWrite(SCENE_KEY,x.scenes))throw Error('storage');
+ renderSaved();renderPersonalCards();renderSceneList();$('adultBackupStatus').textContent=say('बैकअप आयात हुआ।','Backup imported.');
+ }catch(err){$('adultBackupStatus').textContent=say('बैकअप फ़ाइल पढ़ी नहीं जा सकी। सही HearLink बैकअप चुनें।','Could not read this backup. Choose a valid HearLink backup file.')}
+ finally{e.target.value=''}
+});
+
+renderAdultToolLanguage();renderSceneList();renderAdultKeyboard();setupWhiteboard();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script>
