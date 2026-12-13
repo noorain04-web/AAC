@@ -31,6 +31,13 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
 .search-label{display:grid;gap:6px;margin:8px 0 12px;font-weight:700}.search-label input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line,#bbb);border-radius:12px;font:inherit;background:var(--surface,#fff);color:inherit}
 
 #communicationBook .tool-card{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}#communicationBook .tool-card p{overflow-wrap:anywhere}#bookList{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:680px){#bookList{grid-template-columns:1fr}}
+
+.mulberrySymbol{display:block;width:62px;height:62px;object-fit:contain;margin:0 auto 3px}
+.tile .mulberrySymbol{width:66px;height:66px}
+.quick .mulberrySymbol{width:42px;height:42px}
+.cat .mulberrySymbol{width:48px;height:48px}
+.core-word .mulberrySymbol{width:42px;height:42px}
+#choiceOptions .mulberrySymbol{width:58px;height:58px}
 </style>
 </head>
 <body>
@@ -277,9 +284,14 @@ function safeWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value)
 function getPersonal(){return safeRead(STORAGE.personal,[])}
 function getProfile(){return safeRead(STORAGE.profile,{startMode:'quick',buttonSize:'regular',largeText:false})}
 function getSaved(){return safeRead(STORAGE.saved,[])}
+
+/* Phase 4: Mulberry Symbols primary pictogram set */
+const mulberryByEmoji={'👋':'hello.svg','🥤':'drink.svg','💧':'water.svg','🚻':'toilet.svg','✨':'more.svg','😊':'happy.svg','😢':'sad.svg','👉':'want.svg','🚶':'go.svg','🆘':'help.svg'};
+function mulberryImg(emoji){const file=mulberryByEmoji[emoji];return file?'<img class="mulberrySymbol" src="./assets/mulberry/'+file+'" alt="">':''}
+
 function cardButton(item,onActivate,subLabel=''){
  const b=document.createElement('button');b.className='tile';b.type='button';
- const e=document.createElement('span');e.className='emoji';e.textContent=item[0]||'💬';
+ const symbol=mulberryImg(item[0]);const e=document.createElement('span');e.className='emoji';if(symbol){e.innerHTML=symbol}else e.textContent=item[0]||'💬';
  const t=document.createElement('span');t.textContent=item[lang==='hi'?1:2]||item.label||'';
  const small=document.createElement('small');small.textContent=subLabel||item[lang==='hi'?2:1]||'';
  b.append(e,t,small);b.onclick=()=>onActivate(item);return b;
