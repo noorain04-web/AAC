@@ -32,3 +32,15 @@ An adaptable, mobile-first Hindi/English AAC prototype for adults with aphasia. 
 ## Suggested evaluation before clinical use
 
 Co-design with adults with different aphasia profiles. Check whether users can communicate their intended message, understand the symbol-card mapping, navigate without excessive effort, personalize vocabulary, use the app in real contexts, and access a reliable voice. Include communication partners in testing. Do not claim clinical efficacy without appropriate evaluation.
+
+## Phase 6 — Personalised board arrangement
+
+- Personal communication buttons can be moved up or down; the chosen order is saved locally and is used on the communication board.
+- The pediatric app retains each profile's own custom vocabulary and grid-size settings. Custom-button order is stored within that profile.
+- These controls rearrange personal buttons; they do not provide a full drag-and-drop editor for every built-in page or category.
+
+## Verification status
+
+- JavaScript syntax has been checked after the Phase 6 changes, and duplicate HTML element IDs were not found in the current `index.html`.
+- GitHub Actions deployment must complete successfully before the update can be considered live.
+- Browser/device testing, switch hardware testing, speech testing (especially Hindi), symbol comprehension checks, and AAC user/SLP evaluation remain necessary. This is a prototype and must not be represented as clinically validated.
