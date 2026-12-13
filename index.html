@@ -302,8 +302,9 @@ function cardButton(item,onActivate,subLabel=''){
  const b=document.createElement('button');b.className='tile';b.type='button';
  const symbol=mulberryImg(item[0]);const e=document.createElement('span');e.className='emoji';if(symbol){e.innerHTML=symbol}else e.textContent=item[0]||'💬';
  const t=document.createElement('span');const raw=item[lang==='hi'?1:2]||item.label||'';t.textContent=lang==='pa'?(paText[raw]||raw):raw;
- const small=document.createElement('small');const rawSmall=subLabel||item[lang==='hi'?2:1]||'';small.textContent=lang==='pa'?(paText[rawSmall]||rawSmall):rawSmall;
- b.append(e,t,small);b.onclick=()=>onActivate(item);return b;
+ b.append(e,t);
+ if(subLabel){const small=document.createElement('small');small.textContent=lang==='pa'?(paText[subLabel]||subLabel):subLabel;b.append(small)}
+ b.onclick=()=>onActivate(item);return b;
 }
 function speak(text){
  if(lang==='pa'){text=paText[String(text||'')]||text;if(!/[\u0A00-\u0A7F]/.test(text)){setStatus('ਇਸ ਸੁਨੇਹੇ ਦਾ ਪੰਜਾਬੀ ਅਨੁਵਾਦ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।');return}}
