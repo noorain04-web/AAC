@@ -116,7 +116,13 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
   <div class="tool-card"><h3 id="whiteboardTitle">ड्रॉइंग बोर्ड / Drawing whiteboard</h3><p class="tool-muted" id="whiteboardHelp">चित्र बनाकर, लिखकर या इशारों से अपना संदेश समझाएँ।</p><canvas id="whiteboard" aria-label="Drawing whiteboard"></canvas><div class="tool-actions"><button class="btn" id="undoDrawing" type="button">आख़िरी रेखा हटाएँ / Undo stroke</button><button class="btn" id="clearDrawing" type="button">साफ़ करें / Clear board</button><button class="btn" id="saveDrawing" type="button">चित्र डाउनलोड / Download image</button></div></div>
   <div class="tool-card"><h3 id="partnerTitle">संचार साथी के लिए सुझाव / Communication partner tips</h3><p class="tool-muted" id="partnerIntro">व्यक्ति की बात और निर्णय को प्राथमिकता दें।</p><ul class="partner-tips" id="partnerTips"></ul></div>
  </div>
- <div class="tool-actions" style="margin-top:12px"><button class="btn" id="exportAdultData" type="button">बैकअप एक्सपोर्ट / Export backup</button><label class="btn" for="importAdultData" style="display:inline-flex;align-items:center">बैकअप इम्पोर्ट / Import backup<input id="importAdultData" type="file" accept="application/json" hidden></label></div><p class="status" id="adultBackupStatus" aria-live="polite"></p>
+ <div class="tool-grid" style="margin-top:14px">
+<div class="tool-card"><h3>वाक्य सुझाव / Sentence support</h3><p class="tool-muted">विषय और शुरुआत चुनें; सुझाव को संपादित करें। / Choose a topic and starter, then edit the suggestion.</p><label>विषय / Topic<select id="sentenceTopic"><option value="daily">Daily life / दैनिक जीवन</option><option value="health">Health / स्वास्थ्य</option><option value="social">Social / सामाजिक</option><option value="work">Work / काम</option></select></label><label>शुरुआत / Starter<select id="sentenceStarter"><option value="I need">I need / मुझे चाहिए</option><option value="I want">I want / मैं चाहता हूँ</option><option value="Please">Please / कृपया</option><option value="I feel">I feel / मुझे महसूस होता है</option></select></label><div id="sentenceSuggestions" class="word-suggestions"></div><button class="btn" id="buildSentence" type="button">संदेश में जोड़ें / Add to message</button></div>
+<div class="tool-card"><h3>मेरी रिकॉर्ड की हुई आवाज़ / My recorded messages</h3><p class="tool-muted">रिकॉर्डिंग इस डिवाइस पर रहती हैं। केवल अपनी/अनुमति प्राप्त आवाज़ रिकॉर्ड करें। / Record only your own or explicitly authorised voice. Audio stays on this device.</p><label>वाक्य / Phrase<input id="recordPhraseText" maxlength="240" placeholder="Type a phrase to record"></label><div class="tool-actions"><button class="btn" id="startPhraseRecord" type="button">● रिकॉर्ड / Record</button><button class="btn" id="stopPhraseRecord" type="button" disabled>रोकें / Stop</button></div><div id="recordedPhraseList"></div></div>
+<div class="tool-card"><h3>वॉइस बैंक तैयारी / Voice-bank preparation</h3><p class="tool-muted">रिकॉर्ड किए गए वाक्य डाउनलोड करें। यह voice cloning नहीं करता। / Export recordings for a compatible voice-banking provider. This does not clone a voice.</p><button class="btn" id="exportVoiceBank" type="button">रिकॉर्डिंग निर्यात / Export voice pack</button><p class="tool-muted">आवाज़ बदलने की क्षमता और उपलब्धता प्रदाता पर निर्भर है। / Voice recreation depends on a specialist provider and its consent requirements.</p></div>
+<div class="tool-card"><h3>आई-गेज़ और स्विच एक्सेस / Eye-gaze and switch access</h3><p class="tool-muted">OS eye-gaze pointer को ऑन-स्क्रीन लक्ष्य पर रोकें। यह पेज gaze tracking नहीं करता। / Use your operating-system eye-gaze pointer to dwell over a target. This page does not track eyes itself.</p><label>ड्वेल समय / Dwell time<select id="gazeDwell"><option value="600">0.6 s</option><option value="900" selected>0.9 s</option><option value="1200">1.2 s</option><option value="1600">1.6 s</option><option value="2000">2 s</option></select></label><label><input type="checkbox" id="gazeDwellToggle"> ड्वेल चयन सक्षम / Enable dwell activation</label><p class="tool-muted">USB/Bluetooth HID switches that send Space or Enter can use the existing switch controls. Specialist device compatibility must be tested on the target device.</p></div>
+</div>
+<div class="tool-actions" style="margin-top:12px"><button class="btn" id="exportAdultData" type="button">बैकअप एक्सपोर्ट / Export backup</button><label class="btn" for="importAdultData" style="display:inline-flex;align-items:center">बैकअप इम्पोर्ट / Import backup<input id="importAdultData" type="file" accept="application/json" hidden></label></div><p class="status" id="adultBackupStatus" aria-live="polite"></p>
 </section>
 
 <section class="panel hidden" id="profilePanel">
@@ -582,6 +588,58 @@ function startSwitchScan(){stopSwitchScan();scanTargets=collectScanTargets();if(
 $('scanStart').onclick=startSwitchScan;$('scanNext').onclick=()=>{if(!scanTargets.length)startSwitchScan();else focusScanTarget()};$('scanActivate').onclick=()=>{const el=scanTargets[scanIndex];if(el)el.click()};$('scanStop').onclick=stopSwitchScan;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')stopSwitchScan();if(e.key===' '&&scanTargets.length){e.preventDefault();$('scanActivate').click()}});
 window.addEventListener('beforeunload',saveProfileSnapshot);
+
+
+/* Six advanced adult AAC development features */
+const SENTENCE_BANK={
+ en:{
+ daily:['I need some time.','I would like to go home.','Please help me with this.','I do not understand.','Please show me the choices.'],
+ health:['I am in pain.','Please explain the treatment.','I need a break.','I would like to speak to the doctor privately.'],
+ social:['I want to tell you something.','I agree with you.','I have a different opinion.','Please wait while I find the words.'],
+ work:['Please write the instructions.','I need more time to complete this.','I would like to discuss my work.']
+ },
+ hi:{
+ daily:['मुझे थोड़ा समय चाहिए।','मैं घर जाना चाहता/चाहती हूँ।','कृपया इसमें मेरी मदद करें।','मुझे समझ नहीं आया।','कृपया विकल्प दिखाएँ।'],
+ health:['मुझे दर्द हो रहा है।','कृपया इलाज के बारे में समझाएँ।','मुझे थोड़ा विराम चाहिए।','मैं डॉक्टर से अकेले में बात करना चाहता/चाहती हूँ।'],
+ social:['मैं आपसे कुछ कहना चाहता/चाहती हूँ।','मैं आपकी बात से सहमत हूँ।','मेरी राय अलग है।','शब्द खोजने के लिए कृपया थोड़ा समय दें।'],
+ work:['कृपया निर्देश लिख दें।','मुझे यह पूरा करने के लिए और समय चाहिए।','मैं अपने काम के बारे में बात करना चाहता/चाहती हूँ।']
+ }
+};
+function renderSentenceSuggestions(){
+ const topic=$('sentenceTopic').value,items=SENTENCE_BANK[lang][topic]||[],box=$('sentenceSuggestions');
+ box.replaceChildren(...items.map(line=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=line;b.onclick=()=>{$('textWorkspace').value=($('textWorkspace').value+' '+line).trim();renderWordSuggestions()};return b}));
+}
+$('sentenceTopic').addEventListener('change',renderSentenceSuggestions);
+$('buildSentence').onclick=()=>{const v=$('textWorkspace').value.trim();if(!v){setStatus(say('पहले सुझाव चुनें।','Choose a suggestion first.'));return}$('message').value=($('message').value+' '+v).trim();setStatus(say('संदेश में जोड़ा गया।','Added to message.'))};
+renderSentenceSuggestions();
+
+let phraseRecorder=null,phraseChunks=[],recordedPhrases=[];
+function renderRecordedPhrases(){
+ const box=$('recordedPhraseList');box.replaceChildren();
+ recordedPhrases.forEach((r,i)=>{const row=document.createElement('div');row.className='tool-actions';const label=document.createElement('span');label.textContent=r.text;const play=document.createElement('button');play.className='btn';play.type='button';play.textContent='▶';play.onclick=()=>new Audio(r.url).play();const del=document.createElement('button');del.className='btn';del.type='button';del.textContent='Delete';del.onclick=()=>{URL.revokeObjectURL(r.url);recordedPhrases.splice(i,1);renderRecordedPhrases()};row.append(label,play,del);box.append(row)});
+}
+$('startPhraseRecord').onclick=async()=>{
+ const phrase=$('recordPhraseText').value.trim();if(!phrase){setStatus(say('पहले वाक्य लिखें।','Enter the phrase to record first.'));return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){setStatus(say('इस ब्राउज़र में रिकॉर्डिंग समर्थित नहीं है।','Recording is not supported in this browser.'));return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});phraseChunks=[];phraseRecorder=new MediaRecorder(stream);phraseRecorder.ondataavailable=e=>{if(e.data.size)phraseChunks.push(e.data)};phraseRecorder.onstop=()=>{const blob=new Blob(phraseChunks,{type:phraseRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob);recordedPhrases.push({text:phrase,lang,blob,url});stream.getTracks().forEach(t=>t.stop());renderRecordedPhrases();$('startPhraseRecord').disabled=false;$('stopPhraseRecord').disabled=true};phraseRecorder.start();$('startPhraseRecord').disabled=true;$('stopPhraseRecord').disabled=false;
+ }catch(e){setStatus(say('माइक्रोफ़ोन अनुमति नहीं मिली।','Microphone permission was not granted.'))}
+};
+$('stopPhraseRecord').onclick=()=>{if(phraseRecorder&&phraseRecorder.state!=='inactive')phraseRecorder.stop()};
+$('exportVoiceBank').onclick=async()=>{
+ if(!recordedPhrases.length){setStatus(say('पहले कुछ वाक्य रिकॉर्ड करें।','Record some phrases first.'));return}
+ const files=[];for(let i=0;i<recordedPhrases.length;i++){const r=recordedPhrases[i],ext=r.blob.type.includes('ogg')?'ogg':'webm';files.push({name:'phrase-'+String(i+1).padStart(3,'0')+'.'+ext,text:r.text,language:r.lang,type:r.blob.type,data:await new Promise(resolve=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.readAsDataURL(r.blob)})})}
+ const payload={format:'hearlink-consented-voice-recordings',version:1,notice:'Recordings are supplied by the user. No voice cloning or synthesis is performed by HearLink.',created:new Date().toISOString(),recordings:files};
+ const blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hearlink-voice-recordings.json';a.click();URL.revokeObjectURL(url);
+};
+let dwellTimer=null,dwellTarget=null;
+function stopDwell(){if(dwellTimer)clearTimeout(dwellTimer);dwellTimer=null;dwellTarget=null}
+document.addEventListener('pointermove',e=>{
+ if(!$('gazeDwellToggle')?.checked||e.pointerType==='touch')return;
+ const target=e.target.closest('button:not(:disabled),.tile,select');if(!target){stopDwell();return}
+ if(target===dwellTarget)return;stopDwell();dwellTarget=target;dwellTimer=setTimeout(()=>{if(dwellTarget===target&&document.contains(target))target.click();stopDwell()},Number($('gazeDwell').value)||900);
+});
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')stopDwell()});
+$('gazeDwellToggle').addEventListener('change',e=>{stopDwell();setStatus(e.target.checked?say('ड्वेल चयन चालू है।','Dwell activation is on.'):say('ड्वेल चयन बंद है।','Dwell activation is off.'))});
 
 setLang('hi');
 const initial=getProfile();largeText=!!initial.largeText;$('largeTextToggle').classList.toggle('active',largeText);if(largeText)document.body.style.fontSize='21px';
