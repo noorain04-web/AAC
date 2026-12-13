@@ -609,7 +609,7 @@ function renderSentenceSuggestions(){
  const topic=$('sentenceTopic').value,items=SENTENCE_BANK[lang][topic]||[],box=$('sentenceSuggestions');
  box.replaceChildren(...items.map(line=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=line;b.onclick=()=>{$('textWorkspace').value=($('textWorkspace').value+' '+line).trim();renderWordSuggestions()};return b}));
 }
-$('sentenceTopic').addEventListener('change',renderSentenceSuggestions);
+$('sentenceTopic').addEventListener('change',renderSentenceSuggestions);$('sentenceStarter').addEventListener('change',()=>{const starter=$('sentenceStarter').value,translated=lang==='hi'?({'I need':'मुझे चाहिए','I want':'मैं चाहता/चाहती हूँ','Please':'कृपया','I feel':'मुझे महसूस होता है'}[starter]||starter):starter;$('textWorkspace').value=($('textWorkspace').value+' '+translated).trim();renderWordSuggestions()});
 $('buildSentence').onclick=()=>{const v=$('textWorkspace').value.trim();if(!v){setStatus(say('पहले सुझाव चुनें।','Choose a suggestion first.'));return}$('message').value=($('message').value+' '+v).trim();setStatus(say('संदेश में जोड़ा गया।','Added to message.'))};
 renderSentenceSuggestions();
 
