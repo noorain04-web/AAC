@@ -411,10 +411,6 @@ $('addPersonal').onclick=()=>{
  if(safeWrite(STORAGE.personal,arr)){$('personalLabel').value='';$('personalMessage').value='';$('personalEmoji').value='';renderPersonalCards();if(category==='personal')renderItems();setStatus(say('व्यक्तिगत कार्ड जोड़ा गया।','Personal card added.'))}
 };
 if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=refreshVoices;
-setLang('hi');
-const initial=getProfile();largeText=!!initial.largeText;$('largeTextToggle').classList.toggle('active',largeText);if(largeText)document.body.style.fontSize='21px';
-$('startMode').value=initial.startMode||'quick';$('buttonSize').value=initial.buttonSize||'regular';applyButtonSize($('buttonSize').value);setMode(initial.startMode||'quick',false);
-
 /* Adult AAC extension tools: scenes, text support, whiteboard, partner guidance and backup */
 const SCENE_KEY='hearlinkAdultScenesV1';
 let activeSceneImage='',activeSceneSpots=[],pendingScenePoint=null,drawing=false,lastDrawPoint=null,drawStrokes=[];
@@ -531,6 +527,11 @@ $('importAdultData').addEventListener('change',async e=>{
 });
 
 renderAdultToolLanguage();renderSceneList();renderAdultKeyboard();setupWhiteboard();
+
+setLang('hi');
+const initial=getProfile();largeText=!!initial.largeText;$('largeTextToggle').classList.toggle('active',largeText);if(largeText)document.body.style.fontSize='21px';
+$('startMode').value=initial.startMode||'quick';$('buttonSize').value=initial.buttonSize||'regular';applyButtonSize($('buttonSize').value);setMode(initial.startMode||'quick',false);
+
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script>
