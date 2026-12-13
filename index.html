@@ -559,6 +559,30 @@ $('importAdultData').addEventListener('change',async e=>{
 
 renderAdultToolLanguage();renderSceneList();renderAdultKeyboard();setupWhiteboard();
 
+
+const PROFILE_LIST_KEY='hearlinkAdultProfilesV1';
+let activeAdultProfile='default',scanTimer=null,scanIndex=0,scanTargets=[];
+function profileList(){return safeRead(PROFILE_LIST_KEY,[{id:'default',name:'Default profile'}])}
+function saveProfileSnapshot(){const list=profileList(),idx=list.findIndex(p=>p.id===activeAdultProfile);const snapshot={profile:getProfile(),saved:getSaved(),personal:getPersonal(),scenes:getScenes()};if(idx>=0){list[idx].snapshot=snapshot;safeWrite(PROFILE_LIST_KEY,list)}}
+function restoreProfileSnapshot(snapshot){snapshot=snapshot||{profile:{startMode:'quick',buttonSize:'regular',largeText:false},saved:[],personal:[],scenes:[]};safeWrite(STORAGE.profile,snapshot.profile||{startMode:'quick',buttonSize:'regular'});safeWrite(STORAGE.saved,snapshot.saved||[]);safeWrite(STORAGE.personal,snapshot.personal||[]);safeWrite(SCENE_KEY,snapshot.scenes||[])}
+function renderAdultProfiles(){const sel=$('adultProfileSelect'),list=profileList();sel.replaceChildren(...list.map(p=>new Option(p.name,p.id)));sel.value=activeAdultProfile}
+function switchAdultProfile(id){const list=profileList(),target=list.find(p=>p.id===id);if(!target)return;saveProfileSnapshot();activeAdultProfile=id;restoreProfileSnapshot(target.snapshot);const p=getProfile();largeText=!!p.largeText;document.body.style.fontSize=largeText?'21px':'18px';$('largeTextToggle').classList.toggle('active',largeText);$('startMode').value=p.startMode||'quick';$('buttonSize').value=p.buttonSize||'regular';applyButtonSize(p.buttonSize||'regular');$('rate').value=p.rate||.82;$('voice').value=p.voice||'';$('highContrast').checked=!!p.highContrast;document.body.classList.toggle('high-contrast',!!p.highContrast);setMode(p.startMode||'quick',false);renderSaved();renderPersonalCards();renderSceneList();renderItems();renderAdultProfiles()}
+if(!localStorage.getItem(PROFILE_LIST_KEY))safeWrite(PROFILE_LIST_KEY,[{id:'default',name:'Default profile',snapshot:{profile:getProfile(),saved:getSaved(),personal:getPersonal(),scenes:getScenes()}}]);
+$('addAdultProfile').onclick=()=>{const name=$('newAdultProfileName').value.trim();if(!name){setStatus(say('नई प्रोफ़ाइल का नाम लिखें।','Enter a name for the new profile.'));return}const list=profileList();if(list.length>=8){setStatus(say('अधिकतम 8 प्रोफ़ाइल बनाई जा सकती हैं।','Up to 8 profiles are supported.'));return}saveProfileSnapshot();const id='p-'+Date.now().toString(36);list.push({id,name,snapshot:{profile:{startMode:'quick',buttonSize:'regular',largeText:false},saved:[],personal:[],scenes:[]}});safeWrite(PROFILE_LIST_KEY,list);$('newAdultProfileName').value='';switchAdultProfile(id)};
+$('adultProfileSelect').onchange=e=>switchAdultProfile(e.target.value);
+$('deleteAdultProfile').onclick=()=>{const list=profileList();if(list.length<=1){setStatus(say('कम से कम एक प्रोफ़ाइल आवश्यक है।','At least one profile must remain.'));return}if(!confirm(say('क्या आप इस प्रोफ़ाइल और इसके स्थानीय संदेश/कार्ड हटाना चाहते हैं?','Delete this profile and its locally stored messages and cards?')))return;const next=list.filter(p=>p.id!==activeAdultProfile);safeWrite(PROFILE_LIST_KEY,next);activeAdultProfile=next[0].id;restoreProfileSnapshot(next[0].snapshot);renderAdultProfiles();setMode(getProfile().startMode||'quick',false);renderSaved();renderPersonalCards();renderSceneList();renderItems()};
+$('highContrast').onchange=e=>{const p=getProfile();p.highContrast=e.target.checked;safeWrite(STORAGE.profile,p);document.body.classList.toggle('high-contrast',p.highContrast)};
+$('keyboardLanguage').onchange=renderAdultKeyboard;
+$('rate').addEventListener('change',()=>{const p=getProfile();p.rate=Number($('rate').value);safeWrite(STORAGE.profile,p)});
+$('voice').addEventListener('change',()=>{const p=getProfile();p.voice=$('voice').value;safeWrite(STORAGE.profile,p)});
+function stopSwitchScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;scanTargets.forEach(x=>x.classList.remove('scan-focus'));scanTargets=[];scanIndex=0}
+function collectScanTargets(){return [...document.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)')].filter(el=>el.getClientRects().length&&!el.closest('.hidden')&&![ $('scanStart'),$('scanStop'),$('scanNext'),$('scanActivate')].includes(el))}
+function focusScanTarget(){scanTargets.forEach(x=>x.classList.remove('scan-focus'));if(!scanTargets.length)return;scanIndex=(scanIndex+1)%scanTargets.length;const el=scanTargets[scanIndex];el.classList.add('scan-focus');el.scrollIntoView({block:'nearest',inline:'nearest'});el.focus({preventScroll:true})}
+function startSwitchScan(){stopSwitchScan();scanTargets=collectScanTargets();if(!scanTargets.length)return;scanIndex=-1;focusScanTarget();if($('switchScan').value==='auto')scanTimer=setInterval(focusScanTarget,Number($('scanSpeed').value)||1500);$('scanHelp').textContent=say('पीला बॉर्डर वर्तमान चयन दिखाता है। अगला दबाएँ या चयन करें।','Yellow outline shows the current target. Press Next or Select.')}
+$('scanStart').onclick=startSwitchScan;$('scanNext').onclick=()=>{if(!scanTargets.length)startSwitchScan();else focusScanTarget()};$('scanActivate').onclick=()=>{const el=scanTargets[scanIndex];if(el)el.click()};$('scanStop').onclick=stopSwitchScan;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stopSwitchScan();if(e.key===' '&&scanTargets.length){e.preventDefault();$('scanActivate').click()}});
+window.addEventListener('beforeunload',saveProfileSnapshot);
+
 setLang('hi');
 const initial=getProfile();largeText=!!initial.largeText;$('largeTextToggle').classList.toggle('active',largeText);if(largeText)document.body.style.fontSize='21px';
 $('startMode').value=initial.startMode||'quick';$('buttonSize').value=initial.buttonSize||'regular';applyButtonSize($('buttonSize').value);setMode(initial.startMode||'quick',false);
