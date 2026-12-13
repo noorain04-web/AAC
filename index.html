@@ -26,6 +26,8 @@ label{display:grid;gap:6px;font-size:.9rem;font-weight:700}.sentence{display:fle
 footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:.8rem}
 @media(max-width:680px){body{font-size:17px}main{padding:9px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{min-height:94px}.settings,.personal-grid{grid-template-columns:1fr}.brand{font-size:1.1rem}.builder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tool-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfdff;min-width:0}.tool-card h3{font-size:1rem;margin:0 0 8px}.tool-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.scene-stage{position:relative;min-height:180px;border:2px dashed var(--line);border-radius:12px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center}.scene-stage img{display:block;width:100%;max-height:420px;object-fit:contain}.scene-hotspot{position:absolute;transform:translate(-50%,-50%);border:2px solid #075985;background:#ffffffed;color:#172033;border-radius:999px;padding:7px 10px;font-weight:800;box-shadow:0 2px 8px #0002}.word-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.word-suggestions .btn{min-height:38px;padding:6px 9px}.keyboard{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}.keyboard .btn{padding:7px 2px;min-width:0}#whiteboard{width:100%;height:260px;border:2px solid var(--line);border-radius:12px;background:white;touch-action:none;display:block}.partner-tips{padding-left:22px;margin:8px 0}.partner-tips li{margin:6px 0}.tool-muted{font-size:.82rem;color:#526176}@media(max-width:680px){.tool-grid{grid-template-columns:1fr}#whiteboard{height:220px}}
 </style>
 </head>
 <body>
@@ -96,6 +98,27 @@ footer{max-width:1100px;margin:auto;padding:0 16px 22px;color:#526176;font-size:
   <div class="grid" id="saved"></div>
 </section>
 
+
+<section class="panel" id="adultTools" aria-labelledby="adultToolsTitle">
+ <div class="head"><h2 id="adultToolsTitle">अतिरिक्त संचार उपकरण / More communication tools</h2><span class="muted">वैकल्पिक • Optional</span></div>
+ <div class="tool-grid">
+  <div class="tool-card"><h3 id="sceneTitle">व्यक्तिगत फोटो दृश्य / Personal photo scene</h3><p class="tool-muted" id="sceneHelp">फोटो चुनें, फिर फोटो पर स्थान चुनकर बोलने वाले हॉटस्पॉट बनाएँ।</p>
+   <label id="sceneUploadLabel">फोटो चुनें / Choose a photo<input id="sceneUpload" type="file" accept="image/*"></label>
+   <div class="scene-stage" id="sceneStage"><span class="tool-muted" id="sceneEmpty">आपकी फोटो यहाँ दिखाई देगी।</span></div>
+   <div class="settings" style="margin-top:8px"><label id="hotspotLabelText">बटन का नाम / Button label<input id="hotspotLabel" maxlength="50"></label><label id="hotspotMessageText">बोला जाने वाला संदेश / Spoken message<input id="hotspotMessage" maxlength="240"></label></div>
+   <div class="tool-actions"><button class="btn" id="saveHotspot" type="button">+ हॉटस्पॉट जोड़ें / Add hotspot</button><button class="btn" id="saveScene" type="button">दृश्य सहेजें / Save scene</button><button class="btn danger" id="clearScene" type="button">दृश्य साफ़ करें / Clear scene</button></div>
+   <div class="tool-actions"><select id="sceneList" aria-label="Saved scenes"><option value="">सहेजे दृश्य / Saved scenes</option></select><button class="btn" id="loadScene" type="button">खोलें / Open</button></div><p class="status" id="sceneStatus" aria-live="polite"></p>
+  </div>
+  <div class="tool-card"><h3 id="textToolsTitle">लिखें और शब्द सुझाव / Text and word support</h3><p class="tool-muted" id="textToolsHelp">शब्द टाइप करें। सुझाव केवल स्थानीय शब्द सूची से मिलते हैं।</p>
+   <label id="textWorkspaceLabel">अपना संदेश / Your message<textarea id="textWorkspace" placeholder="यहाँ लिखें…"></textarea></label><div class="word-suggestions" id="wordSuggestions" aria-live="polite"></div><div class="keyboard" id="adultKeyboard" aria-label="On-screen keyboard"></div>
+   <div class="tool-actions"><button class="btn primary" id="speakWorkspace" type="button">🔊 बोलें / Speak</button><button class="btn" id="appendWorkspace" type="button">मुख्य संदेश में जोड़ें / Add to message</button><button class="btn" id="clearWorkspace" type="button">साफ़ करें / Clear</button></div>
+  </div>
+  <div class="tool-card"><h3 id="whiteboardTitle">ड्रॉइंग बोर्ड / Drawing whiteboard</h3><p class="tool-muted" id="whiteboardHelp">चित्र बनाकर, लिखकर या इशारों से अपना संदेश समझाएँ।</p><canvas id="whiteboard" aria-label="Drawing whiteboard"></canvas><div class="tool-actions"><button class="btn" id="undoDrawing" type="button">आख़िरी रेखा हटाएँ / Undo stroke</button><button class="btn" id="clearDrawing" type="button">साफ़ करें / Clear board</button><button class="btn" id="saveDrawing" type="button">चित्र डाउनलोड / Download image</button></div></div>
+  <div class="tool-card"><h3 id="partnerTitle">संचार साथी के लिए सुझाव / Communication partner tips</h3><p class="tool-muted" id="partnerIntro">व्यक्ति की बात और निर्णय को प्राथमिकता दें।</p><ul class="partner-tips" id="partnerTips"></ul></div>
+ </div>
+ <div class="tool-actions" style="margin-top:12px"><button class="btn" id="exportAdultData" type="button">बैकअप एक्सपोर्ट / Export backup</button><label class="btn" for="importAdultData" style="display:inline-flex;align-items:center">बैकअप इम्पोर्ट / Import backup<input id="importAdultData" type="file" accept="application/json" hidden></label></div><p class="status" id="adultBackupStatus" aria-live="polite"></p>
+</section>
+
 <section class="panel hidden" id="profilePanel">
   <div class="head"><h2 id="profileTitle">व्यक्तिगत सेटिंग / Personal profile</h2><button class="btn" id="closeSettings" type="button">बंद करें / Close</button></div>
   <p class="muted" id="profileIntro">इन्हें व्यक्ति और उसके परिवार/स्पीच-लैंग्वेज थेरपिस्ट के साथ मिलकर चुनें।</p>
@@ -143,7 +166,7 @@ const cats=[
  ['home','🏠','घर पर','At home'],['food','🍽️','खाना-पीना','Food & drink'],['care','🧼','व्यक्तिगत देखभाल','Personal care'],
  ['people','👥','लोग और बातचीत','People & conversation'],['feelings','💙','भावनाएँ','Feelings'],['health','🩺','स्वास्थ्य','Health'],
  ['places','🚗','बाहर जाना','Places & travel'],['choices','✅','हाँ / नहीं / चुनाव','Yes / no / choices'],
- ['social','💬','विचार और सामाजिक बातें','Social & opinions'],['personal','⭐','मेरे व्यक्तिगत कार्ड','My personal cards']
+ ['social','💬','विचार और सामाजिक बातें','Social & opinions'],['work','💼','काम और रोजगार','Work & employment'],['money','💳','पैसे और खरीदारी','Money & shopping'],['rights','⚖️','अधिकार और सहमति','Rights & consent'],['digital','📱','फोन और डिजिटल','Phone & digital'],['community','🏘️','समुदाय और यात्रा','Community & travel'],['leisure','🎨','शौक और मनोरंजन','Hobbies & leisure'],['personal','⭐','मेरे व्यक्तिगत कार्ड','My personal cards']
 ];
 const data={
 home:[
@@ -205,6 +228,12 @@ social:[
  ['❓','आप मुझे और बताएँ','Tell me more'],['👂','मैं आपकी बात सुन रहा/रही हूँ','I am listening to you'],
  ['🤝','मुझे आपकी मदद चाहिए','I need your help'],['✅','मैं सहमत हूँ','I agree']
 ],
+work:[['💼','मुझे काम पर लौटना है','I want to return to work'],['📅','मेरी शिफ्ट कब है?','When is my shift?'],['👥','मुझे सहकर्मी से बात करनी है','I need to speak to a colleague'],['📝','कृपया निर्देश लिख दें','Please write the instructions'],['⏸️','मुझे विराम चाहिए','I need a break'],['🧑‍💻','मुझे कंप्यूटर चाहिए','I need the computer'],['📞','मुझे ग्राहक को फोन करना है','I need to call a client'],['❓','कृपया दोबारा समझाएँ','Please explain again'],['🚫','मैं यह काम अभी नहीं कर सकता/सकती','I cannot do this task right now']],
+money:[['💵','मुझे पैसे निकालने हैं','I need to withdraw money'],['💳','मुझे कार्ड से भुगतान करना है','I want to pay by card'],['🧾','मुझे रसीद चाहिए','I need a receipt'],['🏦','मुझे बैंक जाना है','I need to go to the bank'],['💰','इसकी कीमत कितनी है?','How much does this cost?'],['🛒','मैं यह खरीदना चाहता/चाहती हूँ','I want to buy this'],['↩️','मुझे यह वापस करना है','I want to return this'],['🔒','कृपया मेरा PIN निजी रखें','Please keep my PIN private'],['🧮','मुझे हिसाब समझाएँ','Please explain the amount']],
+rights:[['✋','मैं सहमति नहीं देता/देती','I do not consent'],['✅','मैं सहमत हूँ','I agree'],['❓','मुझे विकल्प समझाएँ','Please explain my options'],['⏳','निर्णय लेने के लिए समय चाहिए','I need time to decide'],['👤','मैं स्वयं निर्णय लेना चाहता/चाहती हूँ','I want to make my own decision'],['🗣️','मेरी ओर से उत्तर न दें','Please do not answer for me'],['📄','मुझे यह पढ़ने का समय दें','Give me time to read this'],['🔁','कृपया सरल शब्दों में बताएँ','Please explain in simple words'],['🛑','मैं बातचीत रोकना चाहता/चाहती हूँ','I want to stop this conversation']],
+digital:[['📱','मुझे फोन चाहिए','I need my phone'],['📞','कॉल करें','Make a call'],['💬','संदेश भेजें','Send a message'],['📷','फोटो दिखाएँ','Show me a photo'],['🎧','मुझे ऑडियो सुनना है','I want to listen to audio'],['🔋','बैटरी कम है','The battery is low'],['🌐','इंटरनेट नहीं चल रहा','The internet is not working'],['🔠','मुझे टाइप करना है','I want to type'],['📹','वीडियो कॉल करें','Make a video call']],
+community:[['🏘️','मैं बाहर जाना चाहता/चाहती हूँ','I want to go out'],['🚌','बस स्टॉप कहाँ है?','Where is the bus stop?'],['🚕','टैक्सी बुलाएँ','Please call a taxi'],['🧭','मुझे रास्ता बताइए','Please show me the way'],['🏛️','मुझे सरकारी कार्यालय जाना है','I need to visit a government office'],['🛍️','मुझे खरीदारी करनी है','I want to go shopping'],['☕','मैं चाय पीने चलना चाहता/चाहती हूँ','I would like to go for tea'],['🆘','मैं रास्ता भटक गया/गई हूँ','I am lost'],['🏠','मुझे घर वापस जाना है','I want to go home']],
+leisure:[['🎵','मुझे संगीत सुनना है','I want to listen to music'],['📺','मुझे टीवी देखना है','I want to watch TV'],['📚','मुझे पढ़ना है','I want to read'],['🌳','मुझे टहलना है','I want to go for a walk'],['🎨','मुझे चित्र बनाना है','I want to draw'],['🏏','मुझे खेल देखना है','I want to watch sports'],['👥','मैं दोस्तों से मिलना चाहता/चाहती हूँ','I want to meet friends'],['📸','चलो फोटो लेते हैं','Let us take a photo'],['🎉','मुझे जश्न मनाना है','I want to celebrate']],
 personal:[]
 };
 
